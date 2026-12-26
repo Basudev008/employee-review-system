@@ -1,99 +1,375 @@
-<%if(locals.user.isAdmin){%>
-<h3>Employees to be Reviewed</h3>
-<div class="review-employees">
-  <% for(reviewUser of currentUser.reviewArray){%>
-  <div class="review-employee-row">
-    <%= reviewUser.name%>
-    <a href="/review/<%= reviewUser.id %>">Review Employee</a
-    ><a href="/admin/remove/<%= reviewUser.id%>"
-      ><img
-        src="https://cdn-icons-png.flaticon.com/512/484/484611.png"
-        alt="delete-icon"
-    /></a>
-    <div class="add-reviewer"><%- include('add_reviewer') -%></div>
-  </div>
-  <%}%>
-</div>
+<%
+  const pendingReviews = currentUser.reviewArray || [];
+  const pendingIds = new Set(pendingReviews.map((r) => String(r._id)));
+  const receivedList = typeof receivedReviews !== "undefined" ? receivedReviews : [];
+  const emailSource = typeof allEmployees !== "undefined" ? allEmployees : users;
+  const activeQuery = typeof searchQuery !== "undefined" ? searchQuery : "";
+  const activeRole = typeof roleFilter !== "undefined" ? roleFilter : "all";
+  const formatDate = (date) => {
+    if (!date) return "";
+    return new Date(date).toLocaleString("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
+  const renderStars = (rating) => {
+    if (!rating) return "";
+    return "★".repeat(rating) + "☆".repeat(5 - rating);
+  };
+%>
 
-<h3>My Performance Reviews</h3>
-<div class="review-employees">
-  <% for(review of reviews) { %>
-  <div class="review-employee-row">
-    <p><%= review.reviewedEmployee.name %></p>
-    <p><%= review.feedback %></p>
+<section class="page-header">
+  <div>
+    <h1>Welcome back, <%= currentUser.name %></h1>
     <p>
-      <%= review.createdAt.getDate() %> - <%= review.createdAt.getMonth() + 1 %>
-      - <%= review.createdAt.getFullYear() %> <%= review.createdAt.getHours() %>
-      : <%= review.createdAt.getMinutes() %> : <%= review.createdAt.getSeconds()
-      %>
+      <% if (locals.user.isAdmin) { %>
+        Manage peer review assignments, employee roles, and team feedback.
+      <% } else { %>
+        Complete your assigned reviews and track feedback you've given and received.
+      <% } %>
     </p>
-    <p><a href="/review/update/<%= review.id %>">Update Review</a></p>
   </div>
-  <%}%>
-</div>
+  <span class="badge <%= locals.user.isAdmin ? 'badge-admin' : 'badge-employee' %>">
+    <%= locals.user.isAdmin ? 'Admin Workspace' : 'Employee Workspace' %>
+  </span>
+</section>
 
-<h3>All Employees</h3>
-<% for(let user of users){%>
-<div class="users">
-  <div class="info">
-    <p><%= user.name%></p>
-    <p><%= user.email%></p>
+<section class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Pending Reviews</div>
+    <div class="stat-value"><%= pendingReviews.length %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Reviews Submitted</div>
+    <div class="stat-value"><%= reviews.length %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Feedback Received</div>
+    <div class="stat-value"><%= receivedList.length %></div>
+  </div>
+  <% if (locals.user.isAdmin) { %>
+    <div class="stat-card">
+      <div class="stat-label">Other Employees</div>
+      <div class="stat-value"><%= emailSource.length %></div>
+    </div>
+  <% } %>
+</section>
 
-    <p><%if(user.isAdmin){%>Admin<%}else{%>Employee<%}%></p>
+<section class="dashboard-section card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Employees to be Reviewed</h2>
+      <p class="card-subtitle">Complete pending performance reviews assigned to you.</p>
+    </div>
+    <span class="badge <%= pendingReviews.length > 0 ? 'badge-warning' : 'badge-success' %>">
+      <%= pendingReviews.length %> pending
+    </span>
   </div>
-  <div class="buttons">
-    <% if(!locals.user.reviewArray.includes(user._id)){%>
-    <a href="/admin/addtoreview/<%= user._id %>">
-      <button>Add to Review</button></a
-    ><%}%> <% if(!user.isAdmin){ %>
-    <a href="/admin/add/<%= user._id %>"> <button>Make Admin</button></a>
-    <% }else{ %>
-    <a href="/admin/delete/<%= user._id %>"> <button>Remove Admin</button></a>
-    <%}%>
-    <a href="/user/update/<%= user.id %>"><button>Update</button></a>
+
+  <% if (pendingReviews.length > 0) { %>
+    <div class="list-group">
+      <% for (let reviewUser of pendingReviews) { %>
+        <div class="list-row">
+          <div class="person-cell">
+            <span class="avatar"><%= reviewUser.name ? reviewUser.name.charAt(0) : 'U' %></span>
+            <div class="person-meta">
+              <div class="person-name"><%= reviewUser.name %></div>
+              <div class="person-email"><%= reviewUser.email %></div>
+            </div>
+          </div>
+
+          <div class="list-row-actions">
+            <% if (locals.user.isAdmin) { %>
+              <%- include('add_reviewer', { reviewUser }) -%>
+            <% } %>
+            <a class="btn btn-primary btn-sm" href="/review/<%= reviewUser.id %>">
+              Write Review
+            </a>
+            <form class="inline-form" action="/admin/remove/<%= reviewUser.id %>" method="POST">
+              <button
+                class="btn btn-danger-outline btn-icon"
+                type="submit"
+                title="Remove from review list"
+                aria-label="Remove <%= reviewUser.name %> from review list"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <p>You're all caught up — no pending reviews right now.</p>
+    </div>
+  <% } %>
+</section>
+
+<section class="dashboard-section card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">My Performance Reviews</h2>
+      <p class="card-subtitle">Feedback you have submitted for colleagues.</p>
+    </div>
+    <span class="badge badge-employee"><%= reviews.length %> total</span>
   </div>
-  <div class="reviews">
-    <% for(review of user.reviews){%>
-    <h4><%=review.feedback%></h4>
-    <p>BY: <%= review.reviewedBy.name%></p>
-    <p>
-      <%= review.createdAt.getDate() %> - <%= review.createdAt.getMonth() + 1 %>
-      - <%= review.createdAt.getFullYear() %> <%= review.createdAt.getHours() %>
-      : <%= review.createdAt.getMinutes() %> : <%= review.createdAt.getSeconds()
-      %>
-    </p>
-    <%}%>
+
+  <% if (reviews.length > 0) { %>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Feedback</th>
+            <th>Submitted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let review of reviews) { %>
+            <tr>
+              <td>
+                <div class="person-name">
+                  <%= review.reviewedEmployee ? review.reviewedEmployee.name : 'Unknown Employee' %>
+                </div>
+                <div class="person-email">
+                  <%= review.reviewedEmployee ? review.reviewedEmployee.email : '' %>
+                </div>
+              </td>
+              <td>
+                <% if (review.cycle || review.rating) { %>
+                  <div class="review-meta-badges">
+                    <% if (review.cycle) { %>
+                      <span class="badge badge-cycle"><%= review.cycle %></span>
+                    <% } %>
+                    <% if (review.rating) { %>
+                      <span class="stars" title="<%= review.rating %> out of 5"><%= renderStars(review.rating) %></span>
+                    <% } %>
+                  </div>
+                <% } %>
+                <div class="feedback-text"><%= review.feedback %></div>
+              </td>
+              <td class="timestamp"><%= formatDate(review.createdAt) %></td>
+              <td>
+                <div class="table-actions">
+                  <a class="btn btn-secondary btn-sm" href="/review/update/<%= review.id %>">
+                    Edit
+                  </a>
+                  <form
+                    class="inline-form"
+                    action="/review/delete/<%= review.id %>"
+                    method="POST"
+                    onsubmit="return confirm('Delete this review permanently?');"
+                  >
+                    <button class="btn btn-danger-outline btn-sm" type="submit">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+      </svg>
+      <p>You haven't submitted any reviews yet.</p>
+    </div>
+  <% } %>
+</section>
+
+<section class="dashboard-section card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Received Feedback</h2>
+      <p class="card-subtitle">Performance reviews shared about you by peers and admins.</p>
+    </div>
+    <span class="badge badge-employee"><%= receivedList.length %> received</span>
   </div>
-</div>
-<%}%> <%}else{%>
-<h3>Employees to be Reviewed</h3>
-<div class="review-employees">
-  <% for(reviewUser of currentUser.reviewArray){%>
-  <div class="review-employee-row">
-    <%= reviewUser.name%>
-    <a href="/review/<%= reviewUser.id %>">Review Employee</a
-    ><a href="/admin/remove/<%= reviewUser.id%>"
-      ><img
-        src="https://cdn-icons-png.flaticon.com/512/484/484611.png"
-        alt="delete-icon"
-    /></a>
-  </div>
-  <%}%>
-</div>
-<h3>My Performance Reviews</h3>
-<div class="review-employees">
-  <% for(review of reviews) { %>
-  <div class="review-employee-row">
-    <p><%= review.reviewedEmployee.name %></p>
-    <p><%= review.feedback %></p>
-    <p>
-      <%= review.createdAt.getDate() %> - <%= review.createdAt.getMonth() + 1 %>
-      - <%= review.createdAt.getFullYear() %> <%= review.createdAt.getHours() %>
-      : <%= review.createdAt.getMinutes() %> : <%= review.createdAt.getSeconds()
-      %>
-    </p>
-    <p><a href="/review/update/<%= review.id %>">Update Review</a></p>
-  </div>
-  <%}%>
-</div>
-<%}%>
+
+  <% if (receivedList.length > 0) { %>
+    <div class="list-group">
+      <% for (let review of receivedList) { %>
+        <div class="received-review-row">
+          <div class="review-meta-badges">
+            <span class="person-name">
+              <%= review.reviewedBy ? review.reviewedBy.name : 'Unknown Reviewer' %>
+            </span>
+            <% if (review.cycle) { %>
+              <span class="badge badge-cycle"><%= review.cycle %></span>
+            <% } %>
+            <% if (review.rating) { %>
+              <span class="stars" title="<%= review.rating %> out of 5"><%= renderStars(review.rating) %></span>
+            <% } %>
+            <span class="timestamp"><%= formatDate(review.createdAt) %></span>
+          </div>
+          <p class="feedback-text received-feedback-text"><%= review.feedback %></p>
+        </div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+      <p>No feedback received yet.</p>
+    </div>
+  <% } %>
+</section>
+
+<% if (locals.user.isAdmin) { %>
+  <datalist id="employee-emails">
+    <% for (let u of emailSource) { %>
+      <option value="<%= u.email %>"><%= u.name %></option>
+    <% } %>
+  </datalist>
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>All Employees</h2>
+      <span class="badge badge-employee">
+        <%= users.length %> of <%= emailSource.length %> members
+      </span>
+    </div>
+
+    <form class="filter-bar" action="/user" method="GET">
+      <input
+        class="form-control filter-search"
+        type="search"
+        name="q"
+        value="<%= activeQuery %>"
+        placeholder="Search by name or email..."
+      />
+      <select class="form-control filter-select" name="role" aria-label="Filter by role">
+        <option value="all" <%= activeRole === 'all' ? 'selected' : '' %>>All roles</option>
+        <option value="admin" <%= activeRole === 'admin' ? 'selected' : '' %>>Admins only</option>
+        <option value="employee" <%= activeRole === 'employee' ? 'selected' : '' %>>Employees only</option>
+      </select>
+      <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+      <% if (activeQuery || activeRole !== 'all') { %>
+        <a class="btn btn-secondary btn-sm" href="/user">Clear</a>
+      <% } %>
+    </form>
+
+    <% if (users.length > 0) { %>
+      <div class="employee-grid">
+        <% for (let emp of users) { %>
+          <article class="employee-card">
+            <div class="employee-card-top">
+              <div class="person-cell">
+                <span class="avatar avatar-lg"><%= emp.name ? emp.name.charAt(0) : 'U' %></span>
+                <div class="person-meta">
+                  <div class="person-name"><%= emp.name %></div>
+                  <div class="person-email"><%= emp.email %></div>
+                </div>
+              </div>
+              <span class="badge <%= emp.isAdmin ? 'badge-admin' : 'badge-employee' %>">
+                <%= emp.isAdmin ? 'Admin' : 'Employee' %>
+              </span>
+            </div>
+
+            <div class="employee-actions">
+              <% if (!pendingIds.has(String(emp._id))) { %>
+                <form class="inline-form" action="/admin/addtoreview/<%= emp._id %>" method="POST">
+                  <button class="btn btn-soft btn-sm" type="submit">+ Add to Review</button>
+                </form>
+              <% } else { %>
+                <span class="badge badge-warning">In Review Queue</span>
+              <% } %>
+
+              <% if (!emp.isAdmin) { %>
+                <form class="inline-form" action="/admin/add/<%= emp._id %>" method="POST">
+                  <button class="btn btn-secondary btn-sm" type="submit">Make Admin</button>
+                </form>
+              <% } else { %>
+                <form class="inline-form" action="/admin/delete/<%= emp._id %>" method="POST">
+                  <button class="btn btn-danger-outline btn-sm" type="submit">Remove Admin</button>
+                </form>
+              <% } %>
+
+              <a class="btn btn-secondary btn-sm" href="/user/update/<%= emp.id %>">
+                Edit
+              </a>
+
+              <form
+                class="inline-form"
+                action="/admin/delete-user/<%= emp._id %>"
+                method="POST"
+                onsubmit="return confirm('Delete <%= emp.name.replace(/'/g, '') %> and all of their reviews? This cannot be undone.');"
+              >
+                <button class="btn btn-danger-outline btn-sm" type="submit">Delete</button>
+              </form>
+            </div>
+
+            <div class="employee-reviews">
+              <div class="employee-reviews-label">
+                Received Reviews (<%= emp.reviews ? emp.reviews.length : 0 %>)
+              </div>
+              <% if (emp.reviews && emp.reviews.length > 0) { %>
+                <div class="review-snippet-list">
+                  <% for (let review of emp.reviews) { %>
+                    <div class="review-snippet">
+                      <% if (review.cycle || review.rating) { %>
+                        <div class="review-meta-badges">
+                          <% if (review.cycle) { %>
+                            <span class="badge badge-cycle"><%= review.cycle %></span>
+                          <% } %>
+                          <% if (review.rating) { %>
+                            <span class="stars" title="<%= review.rating %> out of 5"><%= renderStars(review.rating) %></span>
+                          <% } %>
+                        </div>
+                      <% } %>
+                      <p><%= review.feedback %></p>
+                      <div class="review-snippet-meta">
+                        <span>By: <%= review.reviewedBy ? review.reviewedBy.name : 'Unknown' %></span>
+                        <span><%= formatDate(review.createdAt) %></span>
+                        <form
+                          class="inline-form"
+                          action="/review/delete/<%= review._id %>"
+                          method="POST"
+                          onsubmit="return confirm('Delete this review?');"
+                        >
+                          <button class="link-danger" type="submit">Delete</button>
+                        </form>
+                      </div>
+                    </div>
+                  <% } %>
+                </div>
+              <% } else { %>
+                <p class="empty-inline">No reviews received yet.</p>
+              <% } %>
+            </div>
+          </article>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="card">
+        <div class="empty-state">
+          <p>
+            <% if (activeQuery || activeRole !== 'all') { %>
+              No employees match your current filter.
+            <% } else { %>
+              No other employees have signed up yet.
+            <% } %>
+          </p>
+        </div>
+      </div>
+    <% } %>
+  </section>
+<% } %>

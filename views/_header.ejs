@@ -1,13 +1,35 @@
-<header>
-  <h3>Employee Review System</h3>
-  <ul>
-    <% if(locals.user){ %>
-    <li><a href="/user"><%= user.name %></a></li>
-    <li><a href="/user/sign-out">Sign Out</a></li>
-    <li><a href="/user/update/<%= user.id %>">Update</a></li>
-    <% }else{%>
-    <li><a href="/user/sign-in">Sign In</a></li>
-    <li><a href="/user/sign-up">Sign Up</a></li>
-    <% }%>
-  </ul>
+<header class="site-header">
+  <div class="container">
+    <nav class="navbar">
+      <a class="brand" href="<%= locals.user ? '/user' : '/' %>">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="m22 11-3 3-1.5-1.5" />
+          </svg>
+        </span>
+        <span>Employee Review System</span>
+      </a>
+
+      <ul class="nav-links">
+        <% if (locals.user) { %>
+          <li>
+            <a class="nav-user" href="/user">
+              <span class="nav-avatar"><%= user.name ? user.name.charAt(0) : 'U' %></span>
+              <span><%= user.name %></span>
+              <span class="badge <%= user.isAdmin ? 'badge-admin' : 'badge-employee' %>">
+                <%= user.isAdmin ? 'Admin' : 'Employee' %>
+              </span>
+            </a>
+          </li>
+          <li><a class="nav-link" href="/user/update/<%= user.id %>">Account</a></li>
+          <li><a class="btn btn-secondary btn-sm" href="/user/sign-out">Sign Out</a></li>
+        <% } else { %>
+          <li><a class="nav-link" href="/user/sign-in">Sign In</a></li>
+          <li><a class="btn btn-primary btn-sm" href="/user/sign-up">Get Started</a></li>
+        <% } %>
+      </ul>
+    </nav>
+  </div>
 </header>

@@ -6,6 +6,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      trim: true,
+      lowercase: true,
     },
     password: {
       type: String,
@@ -14,9 +16,11 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
     },
     isAdmin: {
       type: Boolean,
+      default: false,
     },
     reviewArray: [
       {
@@ -24,7 +28,7 @@ const userSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
-    // array which stores all the reviews of current user
+    // stores all reviews received by this user
     reviews: [
       {
         type: mongoose.Schema.Types.ObjectId,

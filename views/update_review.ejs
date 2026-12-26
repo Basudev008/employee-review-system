@@ -1,27 +1,78 @@
-<h3>Update Review</h3>
-<div class="add add-reviewer">
-  <%= review.reviewedEmployee.name%>(<%= review.reviewedEmployee.email%>)'s
-  Review
-  <form action="/review/update-review/<%= review.id %>" method="POST">
-    <input
-      type="text"
-      name="reviewedEmployee"
-      value="<%=review.reviewedEmployee.id %>"
-      hidden
-    />
-    <input
-      type="text"
-      name="feedback"
-      placeholder="feedback"
-      value="<%= review.feedback %>"
-      required
-    />
-    <input
-      type="text"
-      name="reviewedBy"
-      value="<%= review.reviewedBy.id %>"
-      hidden
-    />
-    <input type="submit" value="Update Review" />
-  </form>
+<div class="auth-wrapper">
+  <div class="form-card form-card-wide">
+    <a class="back-link" href="/user">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      Back to Dashboard
+    </a>
+
+    <h1>Update Review</h1>
+    <p class="form-lead">Revise your submitted feedback below.</p>
+
+    <div class="context-chip">
+      <span class="avatar"><%= review.reviewedEmployee ? review.reviewedEmployee.name.charAt(0) : 'U' %></span>
+      <div>
+        <strong><%= review.reviewedEmployee ? review.reviewedEmployee.name : 'Employee' %></strong>
+        <span><%= review.reviewedEmployee ? review.reviewedEmployee.email : '' %></span>
+      </div>
+    </div>
+
+    <form action="/review/update-review/<%= review.id %>" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="cycle">Review cycle <span class="label-optional">(optional)</span></label>
+        <input
+          class="form-control"
+          id="cycle"
+          type="text"
+          name="cycle"
+          maxlength="60"
+          list="review-cycles"
+          value="<%= review.cycle || '' %>"
+          placeholder="e.g., Q4 2026, Annual Review"
+        />
+        <datalist id="review-cycles">
+          <option value="Q1 2026"></option>
+          <option value="Q2 2026"></option>
+          <option value="Q3 2026"></option>
+          <option value="Q4 2026"></option>
+          <option value="Annual 2026"></option>
+          <option value="Peer Feedback"></option>
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Rating <span class="label-optional">(optional)</span></label>
+        <div class="rating-group" role="radiogroup" aria-label="Performance rating">
+          <% for (let score = 1; score <= 5; score++) { %>
+            <label class="rating-option">
+              <input
+                type="radio"
+                name="rating"
+                value="<%= score %>"
+                <%= review.rating === score ? 'checked' : '' %>
+              />
+              <span><%= score %> ★</span>
+            </label>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="feedback">Feedback</label>
+        <textarea
+          class="form-control"
+          id="feedback"
+          name="feedback"
+          placeholder="Update your feedback..."
+          required
+        ><%= review.feedback %></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+        <a class="btn btn-secondary" href="/user">Cancel</a>
+      </div>
+    </form>
+  </div>
 </div>

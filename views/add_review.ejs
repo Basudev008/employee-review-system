@@ -1,15 +1,74 @@
-<h3>Add Review</h3>
-<div class="add add-reviewer">
-  <%= reviewUser.name%>(<%= reviewUser.email%>)'s Review
-  <form action="/review/add" method="POST">
-    <input
-      type="text"
-      name="reviewedEmployee"
-      value="<%=reviewUser.id %>"
-      hidden
-    />
-    <input type="text" name="feedback" placeholder="feedback" required />
-    <input type="text" name="reviewedBy" value="<%= user.id %>" hidden />
-    <input type="submit" value="Submit Review" />
-  </form>
+<div class="auth-wrapper">
+  <div class="form-card form-card-wide">
+    <a class="back-link" href="/user">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      Back to Dashboard
+    </a>
+
+    <h1>Write Performance Review</h1>
+    <p class="form-lead">Share constructive, specific feedback for your colleague.</p>
+
+    <div class="context-chip">
+      <span class="avatar"><%= reviewUser.name ? reviewUser.name.charAt(0) : 'U' %></span>
+      <div>
+        <strong><%= reviewUser.name %></strong>
+        <span><%= reviewUser.email %></span>
+      </div>
+    </div>
+
+    <form action="/review/add" method="POST">
+      <input type="hidden" name="reviewedEmployee" value="<%= reviewUser.id %>" />
+
+      <div class="form-group">
+        <label class="form-label" for="cycle">Review cycle <span class="label-optional">(optional)</span></label>
+        <input
+          class="form-control"
+          id="cycle"
+          type="text"
+          name="cycle"
+          maxlength="60"
+          list="review-cycles"
+          placeholder="e.g., Q4 2026, Annual Review"
+        />
+        <datalist id="review-cycles">
+          <option value="Q1 2026"></option>
+          <option value="Q2 2026"></option>
+          <option value="Q3 2026"></option>
+          <option value="Q4 2026"></option>
+          <option value="Annual 2026"></option>
+          <option value="Peer Feedback"></option>
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Rating <span class="label-optional">(optional)</span></label>
+        <div class="rating-group" role="radiogroup" aria-label="Performance rating">
+          <% for (let score = 1; score <= 5; score++) { %>
+            <label class="rating-option">
+              <input type="radio" name="rating" value="<%= score %>" />
+              <span><%= score %> ★</span>
+            </label>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="feedback">Feedback</label>
+        <textarea
+          class="form-control"
+          id="feedback"
+          name="feedback"
+          placeholder="Describe strengths, achievements, and areas for growth..."
+          required
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Submit Review</button>
+        <a class="btn btn-secondary" href="/user">Cancel</a>
+      </div>
+    </form>
+  </div>
 </div>
