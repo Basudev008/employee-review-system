@@ -28,7 +28,7 @@
     <%- include('_footer') %>
     <%- script %>
     <script>
-      <% if (flash.success && flash.success.length > 0) { %>
+      <% if (typeof flash !== "undefined" && flash.success && flash.success.length > 0) { %>
         new Noty({
           theme: "metroui",
           text: <%- JSON.stringify(flash.success[0]) %>,
@@ -37,7 +37,7 @@
           timeout: 2200
         }).show();
       <% } %>
-      <% if (flash.error && flash.error.length > 0) { %>
+      <% if (typeof flash !== "undefined" && flash.error && flash.error.length > 0) { %>
         new Noty({
           theme: "metroui",
           text: <%- JSON.stringify(flash.error[0]) %>,
