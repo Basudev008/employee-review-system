@@ -4,21 +4,31 @@ const router = express.Router();
 
 const adminController = require("../controllers/admin_controller");
 
-router.get(
+// Add employee to logged-in admin's review queue
+router.post(
   "/addtoreview/:id",
-  passport.checkAuthentication,
+  passport.checkAdmin,
   adminController.addToReview
 );
-router.get(
+
+// Remove employee from logged-in user's own pending review queue
+router.post(
   "/remove/:id",
   passport.checkAuthentication,
   adminController.removeFromReviewList
 );
-router.get("/add/:id", passport.checkAuthentication, adminController.addAdmin);
-router.get(
-  "/delete/:id",
-  passport.checkAuthentication,
-  adminController.deleteAdmin
+
+// Promote employee to admin
+router.post("/add/:id", passport.checkAdmin, adminController.addAdmin);
+
+// Revoke employee's admin privileges
+router.post("/delete/:id", passport.checkAdmin, adminController.deleteAdmin);
+
+// Delete an employee and clean up associated review references
+router.post(
+  "/delete-user/:id",
+  passport.checkAdmin,
+  adminController.deleteUser
 );
 
 module.exports = router;

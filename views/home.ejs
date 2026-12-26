@@ -1,1 +1,67 @@
-<h1>Employee Review System</h1>
+<section class="hero">
+  <span class="hero-eyebrow">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+    Structured Peer Feedback
+  </span>
+  <h1>Simple, transparent employee performance reviews</h1>
+  <p>
+    Assign peer reviewers, collect actionable feedback, and manage team roles
+    from one clean, focused workspace.
+  </p>
+  <div class="hero-actions">
+    <% if (locals.user) { %>
+      <a class="btn btn-primary btn-lg" href="/user">Go to Dashboard</a>
+      <a class="btn btn-secondary btn-lg" href="/user/update/<%= user.id %>">Account Settings</a>
+    <% } else { %>
+      <a class="btn btn-primary btn-lg" href="/user/sign-up">Create an Account</a>
+      <a class="btn btn-secondary btn-lg" href="/user/sign-in">Sign In</a>
+    <% } %>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <article class="feature-card">
+    <div class="feature-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </svg>
+    </div>
+    <h3>Peer Reviews</h3>
+    <p>
+      Submit and update constructive feedback for assigned colleagues with clear
+      timestamps and review history.
+    </p>
+  </article>
+
+  <article class="feature-card">
+    <div class="feature-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <line x1="19" y1="8" x2="19" y2="14" />
+        <line x1="22" y1="11" x2="16" y2="11" />
+      </svg>
+    </div>
+    <h3>Reviewer Assignment</h3>
+    <p>
+      Admins can quickly queue employees for review and assign peer reviewers by
+      email in seconds.
+    </p>
+  </article>
+
+  <article class="feature-card">
+    <div class="feature-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </svg>
+    </div>
+    <h3>Role Management</h3>
+    <p>
+      Promote team members to admins, revoke privileges, update employee details,
+      and inspect all feedback in one view.
+    </p>
+  </article>
+</section>

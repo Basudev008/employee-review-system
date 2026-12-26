@@ -4,10 +4,9 @@ const router = express.Router();
 
 const reviewController = require("../controllers/review_controller");
 
-router.get("/:id", passport.checkAuthentication, reviewController.reviewHome);
 router.post(
   "/reviewer",
-  passport.checkAuthentication,
+  passport.checkAdmin,
   reviewController.addReviewer
 );
 router.post("/add", passport.checkAuthentication, reviewController.addReview);
@@ -21,5 +20,11 @@ router.post(
   passport.checkAuthentication,
   reviewController.updateReview
 );
+router.post(
+  "/delete/:id",
+  passport.checkAuthentication,
+  reviewController.deleteReview
+);
+router.get("/:id", passport.checkAuthentication, reviewController.reviewHome);
 
 module.exports = router;

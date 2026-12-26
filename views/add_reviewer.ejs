@@ -1,15 +1,16 @@
-<form action="/review/reviewer" method="POST">
+<form class="inline-reviewer-form" action="/review/reviewer" method="POST">
   <input
-    type="text"
+    type="hidden"
     name="reviewedEmployee"
     value="<%= reviewUser.id %>"
-    hidden
   />
   <input
+    class="form-control"
     type="email"
-    placeholder="Reviewer's email"
+    placeholder="Assign reviewer email"
     name="reviewerEmail"
+    list="employee-emails"
     required
   />
-  <input type="submit" value="Add Reviewer" />
+  <button class="btn btn-secondary btn-sm" type="submit">Assign</button>
 </form>

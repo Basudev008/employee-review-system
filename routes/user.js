@@ -7,8 +7,16 @@ const userController = require("../controllers/users_controller");
 router.get("/", passport.checkAuthentication, userController.profile);
 router.get("/sign-up", userController.signUp);
 router.get("/sign-in", userController.signIn);
-router.get("/update/:id", userController.updatePage);
-router.post("/update-user/:id", userController.updateUser);
+router.get(
+  "/update/:id",
+  passport.checkAuthentication,
+  userController.updatePage
+);
+router.post(
+  "/update-user/:id",
+  passport.checkAuthentication,
+  userController.updateUser
+);
 
 router.post("/create", userController.create);
 router.post(

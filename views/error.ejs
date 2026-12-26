@@ -1,0 +1,12 @@
+<div class="auth-wrapper">
+  <div class="form-card error-card">
+    <div class="error-code"><%= statusCode %></div>
+    <h1><%= title %></h1>
+    <p class="form-lead"><%= message %></p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="<%= locals.user ? '/user' : '/' %>">
+        <%= locals.user ? 'Back to Dashboard' : 'Go Home' %>
+      </a>
+    </div>
+  </div>
+</div>

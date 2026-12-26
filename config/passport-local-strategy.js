@@ -1,66 +1,79 @@
 const passport = require("passport");
+const bcrypt = require("bcryptjs");
+const LocalStrategy = require("passport-local").Strategy;
 const User = require("../models/user");
 
-const LocalStrategy = require("passport-local").Strategy;
-
-// setting up the passport-local-strategy
 passport.use(
   new LocalStrategy(
     {
       usernameField: "email",
+      passReqToCallback: true,
     },
-    function (email, password, done) {
-      User.findOne({ email: email }, function (err, user) {
-        if (err) {
-          console.log("Error in finding user");
-          return done(err);
+    async function (req, email, password, done) {
+      try {
+        const normalizedEmail = (email || "").trim().toLowerCase();
+        const user = await User.findOne({ email: normalizedEmail });
+
+        if (!user) {
+          req.flash("error", "Invalid email or password.");
+          return done(null, false);
         }
 
-        if (!user || user.password != password) {
-          console.log("Invalid Username/ Password");
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+          req.flash("error", "Invalid email or password.");
           return done(null, false);
         }
 
         return done(null, user);
-      });
+      } catch (err) {
+        console.error("Error in passport authentication:", err);
+        return done(err);
+      }
     }
   )
 );
-
-//serializing the user to decide which key is to be kept in the cookies
 
 passport.serializeUser(function (user, done) {
   done(null, user.id);
 });
 
-//deserialize user function
-passport.deserializeUser(function (id, done) {
-  User.findById(id, function (err, user) {
-    if (err) {
-      console.log("Error in finding user");
-      return done(err);
-    }
-    return done(null, user);
-  });
+passport.deserializeUser(async function (id, done) {
+  try {
+    const user = await User.findById(id);
+    return done(null, user || false);
+  } catch (err) {
+    console.error("Error in deserializing user:", err);
+    return done(err);
+  }
 });
 
-// check if the user is authenticated
+// require an authenticated session
 passport.checkAuthentication = function (req, res, next) {
-  // if the user is signed in, then pass on the request to the next function(controller's action)
   if (req.isAuthenticated()) {
     return next();
   }
-
-  // if the user is not signed in
+  req.flash("error", "Please sign in to continue.");
   return res.redirect("/user/sign-in");
+};
+
+// require an authenticated admin session
+passport.checkAdmin = function (req, res, next) {
+  if (!req.isAuthenticated()) {
+    req.flash("error", "Please sign in to continue.");
+    return res.redirect("/user/sign-in");
+  }
+  if (!req.user.isAdmin) {
+    req.flash("error", "Admin access is required for that action.");
+    return res.redirect("/user");
+  }
+  return next();
 };
 
 passport.setAuthenticatedUser = function (req, res, next) {
   if (req.isAuthenticated()) {
-    // req.user contains the current signed in user from the session cookie, and we are just sending this to the locals for the views
     res.locals.user = req.user;
   }
-
   next();
 };
 
